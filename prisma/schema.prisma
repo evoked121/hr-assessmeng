@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  metadata    String?  @default("{}")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  tasks       Task[]
+  
+  @@map("projects")
+}
+
+model Task {
+  id           String   @id @default(cuid())
+  projectId    String
+  title        String
+  status       String   @default("todo")
+  assignedTo   String?  @default("[]")
+  priority     String   @default("medium")
+  description  String?
+  tags         String?  @default("[]")
+  customFields String?  @default("{}")
+  dependencies String?  @default("[]")
+  startDate    DateTime?
+  endDate      DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  comments     Comment[]
+  
+  @@map("tasks")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  taskId    String
+  content   String
+  author    String
+  timestamp DateTime @default(now())
+  
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  
+  @@map("comments")
+}
